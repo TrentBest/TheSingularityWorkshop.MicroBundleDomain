@@ -8,11 +8,9 @@
   "actual_branches": [
     "architecture/ontology-first-manifest-runtime-index",
     "architecture/portable-dependency-contract",
-    "architecture/runtime-contract-ownership",
     "chore/standardize-ci-microbundle-domain",
     "design/game-domain-boundaries",
     "development",
-    "docs/benchmarking",
     "docs/readme-standard",
     "feature/stable-parameter-identity",
     "master",
@@ -21,9 +19,9 @@
     "work/ciai-evidence-submodule-checkout",
     "work/soccer-domain-microbundle"
   ],
-  "branch_count": 14,
+  "branch_count": 12,
   "status": "NON-COMPLIANT",
-  "evaluated_at": "2026-12-01T22:37:27Z",
-  "workflow_run": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/actions/runs/46761666251",
-  "triggering_commit": "df3cda825a63b1f5863d9b480a4912d99c04ee93"
+  "evaluated_at": "2026-12-03T01:21:46Z",
+  "workflow_run": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/actions/runs/47010881312",
+  "triggering_commit": "837699cf94acb9bcac3e5482fd9381e613700d73"
 }
