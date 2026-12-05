@@ -4,6 +4,10 @@
 
 
 [![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/actions/workflows/sith-policy.yml)
+
+**[Enter the Capability Hangar](https://trentbest.github.io/TheSingularityWorkshop.MicroBundleDomain/)** — explore the neutral MicroBundle contract and the What / Where / How responsibility split.
+
+The hangar is an architectural learning experience, not a runtime host or a substitute for the source contract and tests.
 > **The neutral contract for independently authored capabilities.**
 
 A MicroBundle can identify itself, declare requirements, accept configuration, enter a runtime, and participate in composition without forcing a host to understand its private domain.
