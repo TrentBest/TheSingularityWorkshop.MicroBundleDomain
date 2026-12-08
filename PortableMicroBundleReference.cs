@@ -65,9 +65,12 @@ public readonly record struct PortableMicroBundleReference
 
     private static bool IsPortableVersion(string? value) =>
         !string.IsNullOrWhiteSpace(value) &&
+        value is not "." and not ".." &&
         string.Equals(value, value.Trim(), StringComparison.Ordinal) &&
-        !value.Any(character => char.IsWhiteSpace(character) || char.IsControl(character) ||
-                                character is '/' or '\\' or '?' or '#' or '%');
+        !value.Any(character =>
+            char.IsWhiteSpace(character) ||
+            char.IsControl(character) ||
+            character is '<' or '>' or ':' or '"' or '/' or '\\' or '|' or '?' or '*' or '%');
 
     private static bool IsSha256(string value) =>
         value.Length == 64 && value.All(Uri.IsHexDigit);
