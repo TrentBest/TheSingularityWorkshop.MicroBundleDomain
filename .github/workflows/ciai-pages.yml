@@ -47,7 +47,7 @@ jobs:
           grep -q "<title>" site/index.html
           grep -q "</html>" site/index.html
       - name: Configure GitHub Pages
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy == true }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy == true && needs.publication-branch-gate.result == 'success' }}
         uses: actions/configure-pages@v5
         with:
           enablement: true
