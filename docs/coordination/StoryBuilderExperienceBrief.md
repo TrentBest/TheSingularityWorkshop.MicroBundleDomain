@@ -1,0 +1,93 @@
+# MicroBundleDomain — StoryBuilder Pages Experience Brief
+
+**Status:** design and implementation candidate on `development`; no deployment authorized or claimed  
+**Repository owner:** MicroBundleDomain  
+**Narrative/design coordinator:** StoryBuilder  
+**Technical truth and evidence owner:** MicroBundleDomain  
+**Shared contract:** [Cinematic Pages Experience Contract](https://github.com/TrentBest/StoryBuilder/blob/development/docs/CINEMATIC_PAGES_EXPERIENCE_CONTRACT.md)  
+**Coordination issue:** [StoryBuilder #26](https://github.com/TrentBest/StoryBuilder/issues/26)
+
+## Identity
+
+- **Purpose:** Define the neutral contracts independently authored capabilities implement to identify themselves, declare requirements, accept configuration, enter a runtime, and participate in composition.
+- **Visitor:** Capability author, toolmaker, architect, editor builder, or curious Workshop visitor.
+- **Visitor takeaway:** A capability owns its meaning; MicroBundleDomain defines the neutral seam; MicroBundleRepository delivers immutable artifacts; FSM_COS owns dependency closure and composition; FSM_Execution owns runtime execution.
+- **Primary interaction mode:** Domain-specific capability instrument / guided learning hangar. FPS movement would add spectacle without clarifying the contract.
+- **Truth boundary:** The hangar is a browser-side teaching experience, not a MicroBundle runtime, repository client, editor, or composition host.
+
+## Narrative motif
+
+**“Give every capability a name. Give every dependency a promise. Give every host a common language.”**
+
+The experience should feel like entering a capability fabrication hangar: independent capabilities arrive as opaque capsules, expose their public contract, declare what they require, and are handed to separate artifact and composition systems. The visitor should understand the ownership boundary before seeing API details.
+
+## Opening sequence
+
+Target the shared 20–45 second StoryBuilder opening, with immediate Skip / Explore and Replay controls.
+
+| Beat | Visitor sees | Meaning | Evidence classification |
+|---|---|---|---|
+| Arrival | A quiet capability hangar; an unlabelled capsule resolves into a MicroBundle | Establish the domain as the neutral capability contract | Fictional framing + conceptual illustration |
+| Purpose | Identity, version, dependencies, providers, configuration and lifecycle appear as contract projections | Explain the problem the domain solves | Implemented contract |
+| Composition | The capsule is handed to Repository, then FSM_COS, then FSM_Execution; each station has a distinct owner | Explain What / Where / How without leaking responsibilities | Architecture |
+| Proof | Visitor inspects runtime and description contracts, portable identity and provider preparation | Connect the explanation to real public types and tests | Implemented; verification tied to exact workflow revision |
+| Handoff | Visitor chooses an authoring path: first MicroBundle, portable dependency, editor description, or provider preparation | Move from cinematic into useful learning | Implemented links / documented contracts |
+
+## Exploration instrument
+
+The post-opening hangar should expose four inspectable stations:
+
+1. **Runtime contract:** `IMicroBundle`, descriptor, dependency requests, load context and arbitration context.
+2. **Description contract:** `MicroBundleDefinition` and recursive `MicroBundleField` schema for tools/editors that inspect configuration without executing the capability.
+3. **Portable identity:** ontology + exact version + optional SHA-256; configuration remains separate; no repository-local or platform-local numeric handle is serialized.
+4. **Provider preparation:** provider declarations, version constraints, host-owned resolution and preparation before load; no GUI awareness or service locator in the Domain.
+
+Every station links to its source file, contract documentation and focused tests. A concept animation must be labelled illustrative; it must not imply that a browser scene is executing the C# lifecycle.
+
+## Ownership boundaries
+
+- **MicroBundleDomain:** neutral domain contracts, portable identity/dependency value shapes, description schema, lifecycle participation and provider declarations.
+- **MicroBundleRepository:** immutable artifact identity, private storage mapping, retrieval, integrity verification and delivery.
+- **FSM_COS:** dependency closure, platform-local slot mapping, materialization projection/parity checks, composition and arbitration.
+- **FSM_Execution:** execution boundaries.
+- **StoryBuilder:** shared narrative grammar, visitor journey, continuity and handoff semantics.
+- **CiAi:** build/test/policy evidence and Pages artifact/deployment workflow.
+- **Renderer / Visualize:** optional future rendering/visualization backends; do not imply integration from static art.
+
+## Technical truth and proof
+
+| Visitor-facing claim | Classification | Proof boundary |
+|---|---|---|
+| `IMicroBundle` is the neutral executable capability contract | Implemented | Domain source and contract tests |
+| `MicroBundleDefinition` / `MicroBundleField` describe inspectable configuration | Implemented | Domain source and description-contract tests |
+| Portable references separate ontology/version/digest from request configuration | Implemented on development candidate | Portable dependency contract and focused tests; not yet a released package surface |
+| Numeric runtime IDs are not portable ontology IDs or Repository storage handles | Contract / ownership invariant | Domain and Repository identity documentation; FSM_COS materializer owns reconciliation |
+| Provider preparation is host-resolved and precedes load | Implemented contract | Provider preparation documentation and tests |
+| A browser hangar runs a real MicroBundle or composes a runtime | Not implemented | Must not be claimed |
+
+The source revision, workflow run and validation result must be shown separately. A green build is not a deployment; a deployed Pages site is not proof of runtime composition.
+
+## Accessibility and controls
+
+- Skip / Explore now and Replay.
+- Keyboard-operable station selection and visible focus.
+- Reduced-motion mode; no essential information conveyed only by animation or color.
+- Responsive desktop and narrow-screen layouts.
+- No autoplay audio, pointer lock, forced full-screen, or server-side dependency.
+- All technical explanations remain available silently and without motion.
+
+## Pages delivery boundary
+
+The site is repository-owned static content. Pushes and pull requests may build and package a Pages artifact but must not deploy. Deployment requires an explicit manual dispatch on `development` with `deploy=true`, and the canonical `development` + `master` branch pair must be present. The current branch inventory contains additional branches, so deployment is intentionally unavailable until the owner performs the separately requested branch cleanup.
+
+No package publication, release, merge, branch deletion, credential change, or Pages deployment is authorized by this brief.
+
+## Acceptance
+
+- [ ] StoryBuilder reviews the narrative, shared handoff grammar and return-to-Workshop navigation.
+- [ ] Domain owner reviews every technical claim and source reference.
+- [ ] Each interactive station links to source, documentation and tests.
+- [ ] Illustrative content is labelled; no live runtime is implied.
+- [ ] Skip, Replay, keyboard access, reduced motion and responsive layout are verified.
+- [ ] Exact-revision build and Pages artifact validation pass.
+- [ ] Deployment is separately authorized; public route and runtime behavior are independently observed.
