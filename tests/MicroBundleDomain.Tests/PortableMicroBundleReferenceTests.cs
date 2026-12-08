@@ -59,11 +59,16 @@ public sealed class PortableMicroBundleReferenceTests
     [InlineData("")]
     [InlineData(" ")]
     [InlineData(" 1.0.0")]
+    [InlineData(".")]
+    [InlineData("..")]
     [InlineData("1/0")]
     [InlineData("1\\0")]
     [InlineData("1?query")]
     [InlineData("1#fragment")]
     [InlineData("1%2F0")]
+    [InlineData("1:0")]
+    [InlineData("1*0")]
+    [InlineData("1|0")]
     [InlineData("1\u0000.0")]
     public void Reference_rejects_unsafe_or_missing_version(string version)
     {
