@@ -78,7 +78,7 @@ The source revision, workflow run and validation result must be shown separately
 
 ## Pages delivery boundary
 
-The site is repository-owned static content. Pushes and pull requests may build and package a Pages artifact but must not deploy. Deployment requires an explicit manual dispatch on `development` with `deploy=true`, and the canonical `development` + `master` branch pair must be present. The current branch inventory contains additional branches, so deployment is intentionally unavailable until the owner performs the separately requested branch cleanup.
+The site is repository-owned static content. Pushes and pull requests may build and package a Pages artifact but must not deploy. The development workflow defines deployment behind an explicit manual dispatch on `development` with `deploy=true`, and the canonical `development` + `master` branch pair must be present. GitHub only exposes `workflow_dispatch` for a workflow file present on the repository's default branch; this file is currently development-only, and no promotion to `master` is authorized here. The live inventory also contains additional branches, so deployment is not currently actionable and remains unavailable pending separate owner decisions.
 
 No package publication, release, merge, branch deletion, credential change, or Pages deployment is authorized by this brief.
 
