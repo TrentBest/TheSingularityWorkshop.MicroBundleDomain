@@ -1,5 +1,30 @@
 # Branch reconciliation — current audit
 
+## Live refresh — 2026-12-07 (supersedes earlier deletion dispositions)
+
+**Development head:** `f1dd5f95e47a1a8efa3287198973fd0cc083894a`  
+**Live branch count:** 12. Required canonical pair: `development` + `master`.  
+**Safety result:** no noncanonical branch is approved for deletion by this refresh. All ten noncanonical branches are divergent from the current development head and contain branch-only commits. The earlier dated “ready for owner deletion” classifications below are historical snapshots, not current deletion authorization; re-audit every candidate before owner cleanup.
+
+| Noncanonical branch | Ahead / behind development | Current disposition |
+|---|---:|---|
+| `architecture/ontology-first-manifest-runtime-index` | 1 / 37 | Preserve for selective identity-model review |
+| `architecture/portable-dependency-contract` | 11 / 36 | Portable contract now exists on development with stricter validation; compare content before any deletion |
+| `chore/standardize-ci-microbundle-domain` | 1 / 93 | Preserve until workflow-only delta is reviewed |
+| `design/game-domain-boundaries` | 1 / 92 | Preserve until current game-domain document is compared byte-for-byte |
+| `docs/readme-standard` | 3 / 93 | Preserve until README and Getting Started deltas are reconciled |
+| `feature/stable-parameter-identity` | 7 / 91 | Preserve until builder/API/tests are compared with current development |
+| `release-prep/microbundle-ecosystem-foundation` | 5 / 146 | Preserve unique ecosystem documentation and source deltas for review |
+| `work/ciai-evidence-adoption` | 3 / 64 | Preserve until workflow delta is proven superseded |
+| `work/ciai-evidence-submodule-checkout` | 1 / 63 | Preserve; associated PR #25 remains open |
+| `work/soccer-domain-microbundle` | 46 / 93 | Preserve substantial unique game-domain, fixture and test work |
+
+The current development branch contains portable identity source files and the portable dependency contract, but that does not prove every branch-only commit is safely disposable. Likewise, branch-only commit counts do not imply that the changes should be merged. Review file/blob-level content and open PR dependencies before classifying any branch for deletion.
+
+No branch was deleted, merged, force-pushed, or rewritten. The live Sith policy failure is expected while 12 branches exist; do not weaken the policy or alter `master` to bypass it. The owner retains manual control of branch deletion.
+
+---
+
 **Audit date:** 2026-11-20 / refreshed 2026-11-21  
 **Inspected development head:** `568197b95181cafbc2bbea0424b58bc87d29a211`  
 **Live remote inventory:** 12 branches. Canonical policy is exactly `master` + `development`. No branch was deleted, force-pushed, merged, or rewritten by this audit.
