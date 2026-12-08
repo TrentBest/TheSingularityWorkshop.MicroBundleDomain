@@ -5,9 +5,9 @@
 
 [![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/actions/workflows/sith-policy.yml)
 
-**[Enter the Capability Hangar](https://trentbest.github.io/TheSingularityWorkshop.MicroBundleDomain/)** — explore the neutral MicroBundle contract and the What / Where / How responsibility split.
+**Capability Hangar candidate:** [inspect the current development experience](site/index.html) · [review the Pages workflow](.github/workflows/ciai-pages.yml). The refreshed experience is built from development source but has not been deployed.
 
-The hangar is an architectural learning experience, not a runtime host or a substitute for the source contract and tests.
+The hangar is an architectural learning experience, not a runtime host or a substitute for the source contract and tests. Pages deployment remains separately gated; the manual dispatch workflow must also be present on the default branch before GitHub exposes the dispatch event.
 > **The neutral contract for independently authored capabilities.**
 
 A MicroBundle can identify itself, declare requirements, accept configuration, enter a runtime, and participate in composition without forcing a host to understand its private domain.
