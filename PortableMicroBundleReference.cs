@@ -70,7 +70,7 @@ public readonly record struct PortableMicroBundleReference
         !value.Any(character =>
             char.IsWhiteSpace(character) ||
             char.IsControl(character) ||
-            character is '<' or '>' or ':' or '"' or '/' or '\\' or '|' or '?' or '*' or '%');
+            character is '<' or '>' or ':' or '"' or '/' or '\\' or '|' or '?' or '#' or '*' or '%');
 
     private static bool IsSha256(string value) =>
         value.Length == 64 && value.All(Uri.IsHexDigit);
