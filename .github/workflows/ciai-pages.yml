@@ -7,30 +7,47 @@ on:
     paths:
       - "site/**"
       - ".github/workflows/ciai-pages.yml"
+  pull_request:
+    branches:
+      - development
+    paths:
+      - "site/**"
+      - ".github/workflows/ciai-pages.yml"
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Authorize deployment of the validated Pages artifact"
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: github-pages
-  cancel-in-progress: true
+  group: microbundle-domain-pages
+  cancel-in-progress: false
 
 jobs:
   build-and-package:
     name: Validate and package the experience
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     steps:
-      - name: Checkout development source
-        uses: actions/checkout@v4
+      - name: Checkout the exact candidate revision
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
       - name: Validate the experience entrypoint
         run: |
+          set -euo pipefail
           test -s site/index.html
           grep -q "<title>" site/index.html
           grep -q "</html>" site/index.html
       - name: Configure GitHub Pages
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy == true }}
         uses: actions/configure-pages@v5
         with:
           enablement: true
@@ -39,9 +56,31 @@ jobs:
         with:
           path: site
 
+  publication-branch-gate:
+    name: Require the canonical branch pair before deployment
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy == true }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Verify exactly development and master exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t branches < <(gh api --paginate "repos/$GH_REPO/branches?per_page=100" --jq '.[].name' | sort -u)
+          if [[ "${#branches[@]}" -ne 2 || "${branches[0]}" != "development" || "${branches[1]}" != "master" ]]; then
+            printf '::error::Deployment requires exactly development and master; found: %s\\n' "${branches[*]:-none}"
+            exit 1
+          fi
+          echo "PASS: publication branch policy is satisfied."
+
   deploy:
     name: Deploy through CiAi
-    needs: build-and-package
+    needs: [build-and-package, publication-branch-gate]
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true }}
     permissions:
       pages: write
       id-token: write
