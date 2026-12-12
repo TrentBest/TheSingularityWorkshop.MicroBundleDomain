@@ -1,6 +1,6 @@
 # Provider Resolution: Composition Boundary Contract
 
-**Status:** architecture proposal; no provider registry or typed provider invocation is implemented by this document.
+**Status:** architecture boundary and host-integration guidance. MicroBundleDomain supplies versioned provider declarations, a typed resolver interface, and an optional preparation lifecycle; it does not supply a provider registry, provider implementation, semantic adapter, or invocation policy.
 
 ## The distinction
 
@@ -23,7 +23,7 @@ Do not turn MicroBundleDomain into a service locator. Its job is to describe the
 - `IMicroBundle.Arbitrate(IMicroBundleArbitrationContext, int)` lets a capability respond to the current composition.
 - `IMicroBundleArbitrationContext.Bundles` exposes participating bundle instances, and `ExperienceContext` is opaque.
 
-These contracts do **not** currently define a typed provider-resolution operation, provider contract IDs or versions, unit/timebase compatibility, evidence freshness, or an invocation result. A host must not imply those guarantees merely because matching provider IDs exist.
+The Domain source now includes `MicroBundleProviderReference` (owning numeric bundle ID, exact owner version, provider ID, and exact provider contract version), `IMicroBundleProviderResolver.TryResolve<TProvider>`, `IMicroBundlePreparationContext.TryGetProvider<TProvider>`, and the optional `IMicroBundlePreparable` lifecycle contract. The host implements the resolver and supplies typed handles during preparation, after dependency closure resolution and before any bundle is loaded. Legacy unversioned provider declarations remain visible in descriptors but are excluded from the exact, version-pinned preparation catalogue. These are typed lookup and lifecycle seams—not a Domain-owned registry, provider implementation, capability invocation result, or proof of semantic compatibility. The contracts still do not define unit/timebase compatibility, evidence freshness, or domain-specific validity. A host must not imply those guarantees merely because a provider reference resolves to a CLR type.
 
 ## Proposed host-side resolution flow
 
@@ -68,9 +68,9 @@ The Physics repository currently supplies narrow domain evaluators for caller-pr
 
 This example does not require MicroBundleDomain to reference Physics. Provider identifiers remain neutral metadata; the host or an integration MicroBundle resolves them to actual typed contracts. See the [Physics composition-level discovery boundary](https://github.com/TrentBest/TheSingularityWorkshop.Physics/blob/development/docs/COMPOSABLE_PHYSICS_MODELS_SOLVERS_EXPERIENCES.md#composition-level-material-discovery-and-physics-mapping) for the current domain-evaluator boundary.
 
-## Minimum executable proof before standardizing an API
+## Minimum executable proof before claiming a host integration
 
-Implement the resolver at the actual composition owner only after confirming its existing lifecycle and extension points. Cover at least:
+Implement and test the resolver at the actual composition owner, using the existing preparation seam where appropriate. Cover at least:
 
 - one provider resolved by stable ID and typed contract;
 - missing and ambiguous provider IDs;
