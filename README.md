@@ -303,10 +303,15 @@ They share identity information deliberately, but they are not interchangeable r
 | `MicroBundleField` | Recursive, inspectable configuration schema |
 | `IMicroBundleLoadContext` | Host-neutral configuration access during loading |
 | `IMicroBundleArbitrationContext` | Host-neutral access to the current composition during arbitration |
+| `IPortableMicroBundle` | An additive portable identity and dependency declaration for hosts that compose immutable artifacts |
+| `PortableMicroBundleReference` / `PortableMicroBundleDependency` | Ontology + exact version + optional digest, with request configuration kept separate from artifact identity |
+| `IMicroBundlePreparable` and provider contexts | Optional pre-load acquisition of typed host capabilities, including requester-scoped resolution |
 
 That is intentionally small.
 
-**New additive provider surface:** provider declarations can optionally pin a contract version. A host-owned resolver can supply typed provider handles to opt-in `IMicroBundlePreparable` bundles after dependency closure validation and before any bundle is loaded. See [Typed Provider Contracts and Preparation](docs/PROVIDER_PREPARATION.md). This does not make MicroBundleDomain GUI-aware or introduce a service locator.
+**Portable composition is additive, not a replacement for the numeric runtime contract.** An `IPortableMicroBundle` declares its portable identity and authoritative portable dependencies. A composition host resolves the complete ontology/version closure, applies its digest policy, maps artifacts to platform-local runtime IDs, and verifies that the descriptor and runtime dependency requests are exact projections—including version pins and request configuration—before activation. MicroBundleDomain defines the value shapes; it does not retrieve artifacts, verify repository bytes, allocate runtime slots, or enforce host parity. See [Portable Dependency Contract](docs/PORTABLE_DEPENDENCY_CONTRACT.md).
+
+**Provider preparation is also host-owned.** Versioned provider declarations identify exact provider contracts. A host may use `IConsumerScopedMicroBundlePreparationContext` and `IConsumerScopedMicroBundleProviderResolver` to bind lookups to the actual materialized requester and enforce consumer-to-provider grants before returning typed handles. The Domain does not provide a registry, service locator, GUI framework, or invocation-time authorization. See [Typed Provider Contracts and Preparation](docs/PROVIDER_PREPARATION.md).
 
 This package does **not** try to become your storage system, REST client, renderer, GUI framework, application host, or composition engine. Those are separate concerns.
 
