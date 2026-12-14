@@ -40,12 +40,32 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - name: Validate the experience entrypoint
+      - name: Validate the experience entrypoint and station references
         run: |
           set -euo pipefail
           test -s site/index.html
           grep -q "<title>" site/index.html
           grep -q "</html>" site/index.html
+
+          for station in runtime description portable providers; do
+            grep -Fq "${station}:{" site/index.html
+          done
+
+          grep -Fq '"FOCUSED TESTS"' site/index.html
+          grep -Fq '"PROVIDER TESTS"' site/index.html
+          grep -Fq '"REQUESTER TESTS"' site/index.html
+
+          mapfile -t local_paths < <(
+            grep -oE '"(docs|tests)/[^"]+"' site/index.html |
+              tr -d '"' |
+              sort -u
+          )
+          for path in "${local_paths[@]}"; do
+            test -s "$path" || {
+              echo "::error::Broken local experience reference: $path"
+              exit 1
+            }
+          done
       - name: Configure GitHub Pages
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy == true && needs.publication-branch-gate.result == 'success' }}
         uses: actions/configure-pages@v5
