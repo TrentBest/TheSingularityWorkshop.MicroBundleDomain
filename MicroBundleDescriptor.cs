@@ -74,9 +74,6 @@ public sealed class MicroBundleDescriptor
 }
 
 /// <summary>
-/// Declares a dependency on another MicroBundle without interpreting its domain semantics.
-/// </summary>
-/// <summary>
 /// Declares a dependency on another MicroBundle. A dependency without an exact
 /// version is retained for source compatibility but is not publishable in an
 /// immutable dependency closure.
