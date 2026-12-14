@@ -17,16 +17,18 @@ public sealed class MicroBundleRequesterProviderTests
     [Fact]
     public void Preparation_context_binds_provider_lookup_to_host_supplied_requester()
     {
-        var allowedRequester = new MicroBundleRequesterReference(7, "1.2.3");
-        var deniedRequester = new MicroBundleRequesterReference(8, "1.2.3");
+        var allowedDescriptor = new MicroBundleDescriptor(7, "1.2.3");
+        var deniedDescriptor = new MicroBundleDescriptor(8, "1.2.3");
+        var allowedRequester = new MicroBundleRequesterReference(allowedDescriptor.Id, allowedDescriptor.Version);
+        var deniedRequester = new MicroBundleRequesterReference(deniedDescriptor.Id, deniedDescriptor.Version);
         var providerReference = new MicroBundleProviderReference(
             42,
             "3.0.0",
             "diegetic-gui",
             "1.2.0");
         var resolver = new AllowOneRequesterResolver(allowedRequester);
-        var allowedContext = new TestPreparationContext(allowedRequester, resolver);
-        var deniedContext = new TestPreparationContext(deniedRequester, resolver);
+        var allowedContext = new TestPreparationContext(allowedDescriptor, resolver);
+        var deniedContext = new TestPreparationContext(deniedDescriptor, resolver);
 
         Assert.True(allowedContext.TryGetProvider<ITestCapability>(providerReference, out var allowed));
         Assert.NotNull(allowed);
@@ -61,12 +63,13 @@ public sealed class MicroBundleRequesterProviderTests
     }
 
     private sealed class TestPreparationContext(
-        MicroBundleRequesterReference requester,
+        MicroBundleDescriptor requesterDescriptor,
         IConsumerScopedMicroBundleProviderResolver resolver)
         : IConsumerScopedMicroBundlePreparationContext
     {
         public ulong RuntimeId => 99;
-        public MicroBundleRequesterReference Requester { get; } = requester;
+        public MicroBundleRequesterReference Requester { get; } =
+            new(requesterDescriptor.Id, requesterDescriptor.Version);
         public IReadOnlyList<MicroBundleProviderReference> Providers { get; } =
         [
             new MicroBundleProviderReference(42, "3.0.0", "diegetic-gui", "1.2.0")
