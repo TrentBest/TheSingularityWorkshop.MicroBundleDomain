@@ -6,7 +6,11 @@ namespace TheSingularityWorkshop.MicroBundleDomain;
 /// <remarks>
 /// Configuration is input to a dependency request; it is not part of artifact identity.
 /// A request without an exact version is a legacy, unresolved request and must not be
-/// accepted into a published immutable dependency closure.
+/// accepted into a published immutable dependency closure. Configuration is exposed as
+/// <see cref="ReadOnlyMemory{T}"/>, which prevents mutation through this view but does not
+/// make its backing storage immutable or create a defensive snapshot. Callers must keep the
+/// supplied bytes stable while consumers rely on them; hosts requiring an immutable snapshot
+/// must copy the bytes at their own boundary.
 /// </remarks>
 public readonly record struct MicroBundleDependencyRequest(
     ulong BundleId,
