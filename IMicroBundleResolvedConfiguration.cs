@@ -12,12 +12,17 @@ namespace TheSingularityWorkshop.MicroBundleDomain;
 /// override file. Host-specific settings and secrets do not belong in this
 /// payload. Bundles that cannot satisfy this contract must not be included in
 /// a publication that claims arbitration has already been resolved.
+/// The returned <see cref="ReadOnlyMemory{T}"/> is a read-only view, not a guarantee
+/// that its backing storage is immutable. Implementations must keep the exported
+/// bytes stable while consumers rely on them; hosts requiring an immutable snapshot
+/// must copy the bytes at their own boundary.
 /// </remarks>
 public interface IMicroBundleResolvedConfiguration
 {
     /// <summary>
     /// Exports the complete, deterministic configuration that reproduces this
-    /// bundle's resolved state when supplied to a later load.
+    /// bundle's resolved state when supplied to a later load. The returned memory
+    /// is not necessarily backed by immutable storage.
     /// </summary>
     ReadOnlyMemory<byte> ExportResolvedConfiguration();
 }
