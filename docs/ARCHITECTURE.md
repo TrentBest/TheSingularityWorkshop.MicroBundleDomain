@@ -164,9 +164,10 @@ MicroBundleDomain contains two complementary contract surfaces:
 MicroBundleDomain
 │
 ├── Runtime contract
-│   ├── IMicroBundle
-│   ├── MicroBundleDescriptor
-│   ├── MicroBundleDependencyRequest
+│   ├── IMicroBundle / MicroBundleDescriptor
+│   ├── Numeric dependency compatibility contract
+│   ├── Optional portable identity/dependency declarations
+│   ├── Optional provider-preparation contracts
 │   ├── IMicroBundleLoadContext
 │   └── IMicroBundleArbitrationContext
 │
@@ -183,7 +184,7 @@ This does not make the domain package GUI-aware. The domain defines semantic fie
 
 ## Runtime lifecycle
 
-The executable contract has four conceptual stages.
+The executable contract has four core stages plus an optional preparation stage. The host owns the ordering and lifecycle.
 
 ### 1. Describe
 
@@ -191,7 +192,7 @@ The executable contract has four conceptual stages.
 MicroBundleDescriptor Descriptor
 ```
 
-The bundle identifies itself and declares its static composition metadata.
+The bundle identifies itself and declares its static composition metadata. Existing numeric bundle and dependency IDs remain the in-process compatibility contract; they are not portable ontology identities or repository storage handles.
 
 ### 2. Request
 
@@ -199,11 +200,21 @@ The bundle identifies itself and declares its static composition metadata.
 IReadOnlyList<MicroBundleDependencyRequest> Dependencies
 ```
 
-The bundle declares capabilities it requires.
+The bundle declares capabilities it requires. Requests may carry opaque configuration bytes.
 
-Requests may carry opaque configuration bytes.
+For portable composition, the additive `IPortableMicroBundle` contract exposes a `PortableIdentity` and authoritative `PortableDependencies`. These use ontology + exact version (+ optional SHA-256) and keep request configuration separate from artifact identity. The Domain exposes these declarations; it does not retrieve artifacts, resolve the dependency closure, verify bytes, or project portable references into local numeric IDs. The host/materializer owns that work and must validate the resulting numeric dependency/request parity.
 
-### 3. Load
+### 3. Prepare (optional)
+
+```csharp
+void Prepare(IMicroBundlePreparationContext context)
+```
+
+A bundle may implement `IMicroBundlePreparable` when it needs typed provider handles before loading. The host invokes preparation after resolving and validating the complete dependency closure, in deterministic bundle-ID order, and before any bundle's `Load`.
+
+When least-privilege provider grants are required, the host supplies a distinct `IConsumerScopedMicroBundlePreparationContext` for each bundle. Its requester identity is derived from the actual materialized descriptor, not asserted by bundle code; the host resolver receives both requester and exact provider identity. Provider discovery metadata is not an authorization grant. The Domain defines the seam, while the host owns grant and invocation policy.
+
+### 4. Load
 
 ```csharp
 void Load(IMicroBundleLoadContext context)
@@ -213,7 +224,7 @@ The host supplies a context through which the bundle can access runtime-specific
 
 The bundle installs its capability.
 
-### 4. Arbitrate
+### 5. Arbitrate
 
 ```csharp
 bool Arbitrate(
