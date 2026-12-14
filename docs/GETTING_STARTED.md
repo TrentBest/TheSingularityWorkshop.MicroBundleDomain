@@ -198,7 +198,7 @@ Return true only when your bundle actually changed something that requires anoth
 
 The host owns the arbitration loop. The MicroBundle owns its response to the composition.
 
-## 6. Add an editor definition when your capability is configurable
+## 7. Add an editor definition when your capability is configurable
 
 If your capability has data that tooling should be able to inspect, define a `MicroBundleDefinition`. Give each configurable field an explicit stable ID using `MicroBundleFieldBuilder`:
 
@@ -230,11 +230,11 @@ The parameter IDs belong to the capability's schema. Keep them unchanged when re
 
 A tooling or GUI package can inspect this schema without knowing what a Greeting actually does.
 
-## 7. Understand identity before publishing
+## 8. Understand identity before publishing
 
 The current runtime contract uses a non-zero numeric `ulong` identity. Portable artifact identity and repository-local storage handles are separate concepts; do not assume a numeric repository address is globally portable. Read [Identity Model](IDENTITY_MODEL.md) before designing manifests, cross-repository dependencies, or publisher workflows. The portable-to-runtime mapping remains a cross-repository contract under active reconciliation.
 
-## 8. Understand the repository boundary
+## 9. Understand the repository boundary
 
 When you need to discover or materialize capabilities, add a repository layer.
 
@@ -262,7 +262,7 @@ The repository can be your own implementation. It does not have to be the Singul
 
 Read **[Ecosystem Guide](ECOSYSTEM.md)** for the full model.
 
-## 9. Understand what happens after your package
+## 10. Understand what happens after your package
 
 A typical composition pipeline is:
 
@@ -277,6 +277,9 @@ MicroBundle instances
    |
    v
 dependency closure
+   |
+   v
+optional Prepare
    |
    v
 Load
