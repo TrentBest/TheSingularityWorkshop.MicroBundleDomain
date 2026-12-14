@@ -30,6 +30,14 @@ An `IPortableMicroBundle` adds two declarations to an existing `IMicroBundle`:
 
 Configuration is carried beside the reference, not inside it. It does not affect artifact identity.
 
+### Configuration memory ownership
+
+The Domain exposes configuration as `ReadOnlyMemory<byte>`. This is a read-only API view, not an immutable snapshot: the original caller may still own and mutate the backing array or memory. The Domain value types do not clone, freeze, serialize, or take ownership of those bytes.
+
+Callers must keep supplied configuration stable for as long as downstream consumers rely on it. A host that needs a stable validation, hashing, caching, or materialization boundary must copy the bytes into host-owned storage before relying on them. The same rule applies to `MicroBundleDependencyRequest.Configuration` and to the bytes returned by `IMicroBundleResolvedConfiguration.ExportResolvedConfiguration()`. An implementation of the resolved-configuration contract must keep its exported bytes stable while consumers rely on them; a host requiring an immutable snapshot must make its own copy.
+
+This distinction is intentional: MicroBundleDomain defines the shape and read-only access contract, while lifetime and snapshot ownership belong to the component that establishes the relevant trust boundary.
+
 ## Required projection and parity
 
 The portable dependency collection and the existing numeric dependency collections serve different stages; they are not interchangeable identifiers.
