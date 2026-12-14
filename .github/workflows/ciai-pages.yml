@@ -54,6 +54,22 @@ jobs:
           grep -Fq '"FOCUSED TESTS"' site/index.html
           grep -Fq '"PROVIDER TESTS"' site/index.html
           grep -Fq '"REQUESTER TESTS"' site/index.html
+          grep -Fq 'IPortableFsmCos.ExecutePortable' site/index.html
+          grep -Fq 'FSM_COS PORTABLE ENTRYPOINT' site/index.html
+          grep -Fq 'REPOSITORY → FSM_COS HANDOFF TEST' site/index.html
+          grep -Fq 'SOURCE-INTEGRATION PROOF #848' site/index.html
+
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('site/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+            .map(match => match[1].trim())
+            .filter(Boolean);
+          if (scripts.length === 0) throw new Error('No inline experience script found.');
+          scripts.forEach((script, index) => new vm.Script(script, { filename: `site-inline-${index}.js` }));
+          console.log(`Validated ${scripts.length} inline experience script(s).`);
+          NODE
 
           mapfile -t local_paths < <(
             grep -oE '"(docs|tests)/[^"]+"' site/index.html |
