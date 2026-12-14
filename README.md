@@ -369,7 +369,7 @@ Your capability stays portable. A composition host can consume it later.
 
 A plain interface can tell you that a class has methods. It does not establish the **meaning of the boundary**.
 
-MicroBundleDomain establishes a deliberately constrained lifecycle:
+MicroBundleDomain establishes a deliberately constrained lifecycle. A bundle may opt into the additional preparation seam without changing the original `IMicroBundle` contract:
 
 ```text
           Descriptor
@@ -382,6 +382,13 @@ MicroBundleDomain establishes a deliberately constrained lifecycle:
               |
               v
       "What must exist first?"
+              |
+              v
+   optional Prepare(context)
+              |
+              v
+      "Acquire and validate
+       host-provided handles."
               |
               v
              Load
@@ -397,7 +404,9 @@ MicroBundleDomain establishes a deliberately constrained lifecycle:
        assembled composition."
 ```
 
-The package gives every participating capability the same vocabulary without forcing every capability into the same implementation.
+The host resolves and validates the complete dependency closure before preparation, invokes eligible preparable bundles in deterministic bundle-ID order, and completes preparation before any `Load` call. Bundles that do not implement `IMicroBundlePreparable` retain the original lifecycle. Preparation is for validation and acquiring host-provided handles—not irreversible external side effects. The Domain defines the optional seam; the host owns scheduling, authorization, and failure policy.
+
+The package gives every participating capability the same vocabulary without forcing every capability into the same implementation. See [Provider Preparation](docs/PROVIDER_PREPARATION.md) for the full contract and package-version boundary.
 
 ---
 
