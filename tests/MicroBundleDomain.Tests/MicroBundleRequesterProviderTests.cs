@@ -37,9 +37,9 @@ public sealed class MicroBundleRequesterProviderTests
         Assert.Equal(providerReference, resolver.LastProviderReference);
     }
 
-    private interface ITestCapability;
+    private interface ITestCapability { }
 
-    private sealed class TestCapability : ITestCapability;
+    private sealed class TestCapability : ITestCapability { }
 
     private sealed class AllowOneRequesterResolver(
         MicroBundleRequesterReference allowedRequester) : IConsumerScopedMicroBundleProviderResolver
@@ -76,6 +76,6 @@ public sealed class MicroBundleRequesterProviderTests
             MicroBundleProviderReference reference,
             out TProvider? provider)
             where TProvider : class =>
-            resolver.TryResolve(Requester, reference, out provider);
+            resolver.TryResolve<TProvider>(Requester, reference, out provider);
     }
 }
