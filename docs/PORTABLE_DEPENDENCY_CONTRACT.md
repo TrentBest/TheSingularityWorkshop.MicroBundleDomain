@@ -35,9 +35,9 @@ Configuration is carried beside the reference, not inside it. It does not affect
 The portable dependency collection and the existing numeric dependency collections serve different stages; they are not interchangeable identifiers.
 
 1. The host resolves the complete portable root and transitive dependency closure by ontology + exact version, requiring and verifying a digest whenever the publication/runtime policy requires byte pinning.
-2. The host maps each portable reference to a platform-local numeric runtime identity. Repository storage handles are never reused as runtime identities.
-3. The materializer constructs the Domain descriptor and executable object using those mapped numeric identities.
-4. Before staging/activation, the host verifies that `MicroBundleDescriptor.Dependencies` and `IMicroBundle.Dependencies` each represent exactly the same mapped dependency set as `PortableDependencies`. The runtime requests must preserve the portable version pins and corresponding configuration bytes. No missing, extra, duplicate, conflicting, or unpinned mapped dependency is accepted on the portable path.
+2. The platform assigns or resolves a platform-local slot for each ontology; this slot is not a Domain ID or Repository storage handle.
+3. The materializer constructs the Domain descriptor and executable object with its Domain numeric identity. An explicit platform-to-Domain binding reconciles the slot, portable reference, Domain ID, materialized object, exact version, and verified digest.
+4. Before any `Load` callback, FSM_COS verifies that `MicroBundleDescriptor.Dependencies` and `IMicroBundle.Dependencies` each represent exactly the same mapped dependency set as `PortableDependencies`. The runtime requests must preserve the portable version pins and corresponding configuration bytes. No missing, extra, duplicate, conflicting, or unpinned mapped dependency is accepted on the portable path.
 
 The Domain exposes these declarations but does not execute the mapping or enforce cross-collection parity. That is a host/FSM_COS materialization invariant and must be tested there. A host must fail closed on any disagreement; it must not silently choose one collection or infer parity from matching list order.
 
@@ -63,4 +63,20 @@ A missing digest remains representable because some upstream contracts may resol
 - Domain: defines portable identity/dependency value shapes and preserves the existing numeric runtime contract.
 - Experience author: approves creator updates and publishes a new manifest version; existing manifests remain pinned.
 
-This is a contract primitive, not end-to-end proof of repository retrieval, cache persistence, materialization, FSM_COS composition, parity validation, or playability.
+## Current downstream consumer path
+
+The source-integration vertical slice now demonstrates how these Domain declarations are consumed without moving Repository or composition ownership into this package:
+
+1. `RestPortableMicroBundleCatalog.PreloadClosureAsync` resolves the portable root and transitive dependency declarations, retrieves and verifies immutable artifact bytes, materializes Domain objects, reserves the complete platform-slot set, and returns the explicit `PlatformMicroBundleDomainBindingSet`.
+2. `PortableRuntimeManifest` carries portable roots into `IPortableFsmCos.ExecutePortable` together with that binding set. FSM_COS maps each root ontology to its materialized Domain ID internally, then validates the full portable dependency projection before loading.
+3. The existing public `IFsmCos` numeric compatibility surface remains unchanged. The portable entry point is compiled only in repository-source integration mode; it is not part of the currently published MicroBundleDomain 1.0.1 package.
+
+Evidence:
+- [FSM_COS portable runtime manifest guide](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/development/docs/PORTABLE_RUNTIME_MANIFEST.md)
+- [FSM_COS portable interface](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/development/src/FSM_COS/IPortableFsmCos.cs)
+- [Repository portable catalog](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/blob/development/src/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS/RestPortableMicroBundleCatalog.cs)
+- [Repository end-to-end integration test](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/blob/development/tests/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS.Tests/RestPortableMicroBundleCatalogTests.cs)
+- [Exact-head Repository source integration and tests #848](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/49212616582) passed on `65a39717335c8237a980dd6102c1f5a902fc2638`.
+- FSM_COS exact-head validation remains queued in [run #1850](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/actions/runs/49213583986); no pass is claimed until that run completes.
+
+This is still a contract primitive, not end-to-end proof of host activation, lifecycle execution, or playability.
