@@ -80,6 +80,14 @@ Exposes the runtime ID, the bundles participating in the current composition, an
 
 The host controls arbitration rounds, termination/convergence policy, and failure handling. A MicroBundle returns whether its own arbitration step changed composition according to the host's documented convention.
 
+### Consumer-scoped provider preparation
+
+- `MicroBundleRequesterReference` identifies the requesting materialized bundle by non-zero Domain bundle ID and exact bundle version.
+- `IConsumerScopedMicroBundlePreparationContext` extends the preparation context with the host-derived requester identity. The host creates one context per preparable bundle; bundle code cannot supply or override this identity.
+- `IConsumerScopedMicroBundleProviderResolver` receives the requester identity and exact `MicroBundleProviderReference`, allowing the host to apply consumer-to-provider grants before returning a typed handle.
+
+The unscoped `IMicroBundleProviderResolver` remains a compatibility seam but cannot express consumer-specific grants. A host requiring least-privilege access must use the consumer-scoped resolver and fail closed rather than fall back. Provider discovery does not imply permission, and handle resolution does not replace invocation-time authorization.
+
 ## Editor and authoring description
 
 ### `MicroBundleDefinition`
@@ -124,7 +132,7 @@ MicroBundleDomain does not implement:
 - repository-local artifact addresses or storage;
 - artifact hashing, signatures, publisher authentication, or trust policy;
 - dependency graph traversal, ordering, or version conflict resolution;
-- provider lookup or typed invocation;
+- a provider registry, provider lookup implementation, or typed invocation;
 - serialization, schema migration, or configuration override resolution;
 - arbitration convergence, scheduling, execution, or RuntimeAssembly construction;
 - Experience publication or host activation.
