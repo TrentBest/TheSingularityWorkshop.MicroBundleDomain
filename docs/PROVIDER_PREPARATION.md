@@ -30,7 +30,7 @@ The preparation context exposes a deterministic, immutable `Providers` snapshot 
 
 ## Host-owned resolution
 
-The host implements `IMicroBundleProviderResolver`. It resolves a provider reference into the requested CLR capability type:
+The host implements `IMicroBundleProviderResolver` for compatibility with unscoped lookup. It resolves a provider reference into the requested CLR capability type:
 
 ```csharp
 bool TryResolve<TProvider>(
@@ -40,6 +40,20 @@ bool TryResolve<TProvider>(
 ```
 
 The domain package does not own a global registry, service locator, GUI framework, or provider implementation.
+
+## Consumer-scoped resolution
+
+When provider access depends on which bundle is requesting it, use the additive consumer-scoped contracts:
+
+- `MicroBundleRequesterReference` identifies the requesting materialized bundle by its exact Domain bundle ID and version.
+- `IConsumerScopedMicroBundlePreparationContext` extends the existing preparation context with a host-derived `Requester`.
+- `IConsumerScopedMicroBundleProviderResolver` receives both that requester identity and the exact `MicroBundleProviderReference`.
+
+The host creates a distinct context for each preparable bundle and derives `Requester` from the actual materialized bundle descriptor. Bundle code calls the inherited `TryGetProvider<TProvider>` with only the provider reference; it cannot supply or override its requester identity. The host context forwards the host-derived requester and provider reference to the consumer-scoped resolver.
+
+The resolver must reject invalid identities and apply its consumer-to-provider grant policy before returning a typed handle. The `Providers` snapshot is discovery metadata, not permission. A handle lookup is also not invocation authorization: hosts may still need to check revocation, expiry, replay, quotas, cancellation, and current policy when a privileged operation is invoked.
+
+The original `IMicroBundleProviderResolver` remains available for compatibility, but it cannot express consumer-specific grants. A host that requires least-privilege consumer policy must use the consumer-scoped resolver and fail closed; it must not silently fall back to the unscoped resolver.
 
 ## Optional preparation lifecycle
 
@@ -61,7 +75,7 @@ The example interface is illustrative and is not supplied by MicroBundleDomain.
 
 The composition host resolves and validates the complete dependency closure first. It then calls each preparable bundle once, in deterministic bundle-ID order, before calling any bundle's `Load`. Preparation is for validation and acquiring typed handles; it must not perform irreversible external side effects.
 
-Bundles that do not implement `IMicroBundlePreparable` remain fully compatible. Hosts without a provider resolver simply return `false` for typed provider lookups.
+Bundles that do not implement `IMicroBundlePreparable` remain fully compatible. Hosts without the applicable provider resolver return `false` for typed provider lookups; consumer-scoped policy must not fall back to the unscoped resolver.
 
 ## Responsibility boundaries
 
