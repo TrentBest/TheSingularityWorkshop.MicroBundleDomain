@@ -117,6 +117,19 @@ public sealed class PortableMicroBundleReferenceTests
     }
 
     [Fact]
+    public void Portable_dependency_configuration_is_a_view_over_caller_owned_memory()
+    {
+        var configuration = new byte[] { 1, 2, 3 };
+        var dependency = new PortableMicroBundleDependency(
+            new PortableMicroBundleReference("workshop/renderer", "1.0.0"),
+            configuration);
+
+        configuration[0] = 9;
+
+        Assert.Equal(new byte[] { 9, 2, 3 }, dependency.Configuration.ToArray());
+    }
+
+    [Fact]
     public void Portable_dependency_rejects_default_reference()
     {
         Assert.Throws<ArgumentException>(() =>
