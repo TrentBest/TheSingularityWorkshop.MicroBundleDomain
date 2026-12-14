@@ -1,6 +1,6 @@
 # Provider Resolution: Composition Boundary Contract
 
-**Status:** architecture boundary and host-integration guidance. MicroBundleDomain supplies versioned provider declarations, a typed resolver interface, and an optional preparation lifecycle; it does not supply a provider registry, provider implementation, semantic adapter, or invocation policy.
+**Status:** architecture boundary and host-integration guidance. MicroBundleDomain supplies versioned provider declarations, unscoped compatibility and consumer-scoped resolver interfaces, and optional preparation-context contracts; it does not supply a provider registry, provider implementation, semantic adapter, grant policy, or invocation policy.
 
 ## The distinction
 
@@ -23,7 +23,13 @@ Do not turn MicroBundleDomain into a service locator. Its job is to describe the
 - `IMicroBundle.Arbitrate(IMicroBundleArbitrationContext, int)` lets a capability respond to the current composition.
 - `IMicroBundleArbitrationContext.Bundles` exposes participating bundle instances, and `ExperienceContext` is opaque.
 
-The Domain source now includes `MicroBundleProviderReference` (owning numeric bundle ID, exact owner version, provider ID, and exact provider contract version), `IMicroBundleProviderResolver.TryResolve<TProvider>`, `IMicroBundlePreparationContext.TryGetProvider<TProvider>`, and the optional `IMicroBundlePreparable` lifecycle contract. The host implements the resolver and supplies typed handles during preparation, after dependency closure resolution and before any bundle is loaded. Legacy unversioned provider declarations remain visible in descriptors but are excluded from the exact, version-pinned preparation catalogue. These are typed lookup and lifecycle seams—not a Domain-owned registry, provider implementation, capability invocation result, or proof of semantic compatibility. The contracts still do not define unit/timebase compatibility, evidence freshness, or domain-specific validity. A host must not imply those guarantees merely because a provider reference resolves to a CLR type.
+The Domain source includes `MicroBundleProviderReference` (provider owner ID/version, provider ID, and exact provider contract version), `IMicroBundleProviderResolver.TryResolve<TProvider>` for unscoped compatibility, `IMicroBundlePreparationContext.TryGetProvider<TProvider>`, and the optional `IMicroBundlePreparable` lifecycle contract. It now also includes `MicroBundleRequesterReference`, `IConsumerScopedMicroBundlePreparationContext`, and `IConsumerScopedMicroBundleProviderResolver`. The host creates a distinct consumer-scoped context for each preparable bundle, derives the requester from the actual materialized descriptor, and binds provider lookup to that identity. Bundle code supplies only the provider reference and cannot choose its requester identity. The consumer-scoped resolver receives both identities so the host can apply least-privilege grants. Legacy unversioned provider declarations remain visible in descriptors but are excluded from the exact, version-pinned preparation catalogue. These are typed lookup and lifecycle seams—not a Domain-owned registry, provider implementation, capability invocation result, or proof of semantic compatibility. The contracts still do not define unit/timebase compatibility, evidence freshness, invocation-time revocation, or domain-specific validity. A host must not imply those guarantees merely because a provider reference resolves to a CLR type.
+
+## Consumer-scoped provider grants
+
+A host that needs least-privilege access constructs `IConsumerScopedMicroBundlePreparationContext` separately for each preparable bundle. Its immutable `Requester` comes from the materialized bundle's actual descriptor, not from data supplied by the bundle. The context's `TryGetProvider<TProvider>` forwards that requester together with the exact provider reference to `IConsumerScopedMicroBundleProviderResolver`.
+
+The resolver applies the host's consumer-to-provider grant policy. Two consumers may discover the same provider declaration while only one is permitted to receive its typed handle. The provider catalogue is not an authorization list. Do not expose the resolver itself to bundle code or fall back to `IMicroBundleProviderResolver` when a consumer-scoped grant is required. Resolution of a handle does not replace invocation-time checks for revocation, expiry, replay, quotas, or cancellation.
 
 ## Proposed host-side resolution flow
 
@@ -73,6 +79,9 @@ This example does not require MicroBundleDomain to reference Physics. Provider i
 Implement and test the resolver at the actual composition owner, using the existing preparation seam where appropriate. Cover at least:
 
 - one provider resolved by stable ID and typed contract;
+- requester identity derived from the actual materialized bundle, not supplied by bundle code;
+- the same provider allowed for one consumer and denied for another by host policy;
+- no unscoped-resolver fallback when consumer-scoped policy is required;
 - missing and ambiguous provider IDs;
 - incompatible contract versions;
 - absent optional force/impulse values;
