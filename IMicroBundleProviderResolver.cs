@@ -1,9 +1,14 @@
 namespace TheSingularityWorkshop.MicroBundleDomain;
 
 /// <summary>
-/// Resolves a typed provider handle for an exact, declared MicroBundle provider.
+/// Compatibility resolver for typed provider lookup without requester identity.
 /// Implementations belong to the host; the domain contract does not prescribe a service container.
 /// </summary>
+/// <remarks>
+/// This interface cannot express consumer-specific grants. Hosts that require least-privilege
+/// consumer policy must use <see cref="IConsumerScopedMicroBundleProviderResolver"/> and must
+/// not silently fall back to this unscoped resolver.
+/// </remarks>
 public interface IMicroBundleProviderResolver
 {
     /// <summary>
