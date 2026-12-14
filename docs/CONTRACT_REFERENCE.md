@@ -80,6 +80,14 @@ Exposes the runtime ID, the bundles participating in the current composition, an
 
 The host controls arbitration rounds, termination/convergence policy, and failure handling. A MicroBundle returns whether its own arbitration step changed composition according to the host's documented convention.
 
+### Optional pre-load preparation
+
+- `IMicroBundlePreparable` is an opt-in lifecycle interface; it does not add a method to `IMicroBundle` and does not change the legacy load/arbitration contract.
+- `IMicroBundlePreparationContext` exposes the runtime ID, a deterministic immutable snapshot of version-pinned provider declarations across the resolved closure, and typed provider lookup.
+- The host invokes `Prepare(context)` only after resolving and validating the complete dependency closure, in deterministic bundle-ID order, and before invoking any bundle's `Load`.
+- Preparation is for validating and retaining host-provided handles. It should not perform irreversible external side effects. The Domain defines the seam; the host owns scheduling, resolver implementation, authorization, and failure policy.
+- Hosts without consumer-specific grants may use the base preparation context for compatibility. When least-privilege requester policy is required, use the consumer-scoped context below and do not fall back to unscoped resolution.
+
 ### Consumer-scoped provider preparation
 
 - `MicroBundleRequesterReference` identifies the requesting materialized bundle by non-zero Domain bundle ID and exact bundle version.
