@@ -51,6 +51,38 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Generate exact-revision provenance
+        env:
+          SOURCE_REF: ${{ github.ref }}
+          SOURCE_EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          source_sha="$(git rev-parse HEAD)"
+          built_at="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          jq -n \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --arg source_sha "$source_sha" \
+            --arg run_id "$GITHUB_RUN_ID" \
+            --arg run_attempt "$GITHUB_RUN_ATTEMPT" \
+            --arg event "$SOURCE_EVENT" \
+            --arg ref "$SOURCE_REF" \
+            --arg built_at "$built_at" \
+            '{
+              repository: $repository,
+              source_sha: $source_sha,
+              source_url: ("https://github.com/" + $repository + "/commit/" + $source_sha),
+              run_id: $run_id,
+              run_attempt: $run_attempt,
+              workflow_url: ("https://github.com/" + $repository + "/actions/runs/" + $run_id),
+              event: $event,
+              ref: $ref,
+              built_at: $built_at
+            }' > site/evidence.json
+          jq -e --arg sha "$source_sha" --arg repository "$GITHUB_REPOSITORY" '
+            .source_sha == $sha and
+            .source_url == ("https://github.com/" + $repository + "/commit/" + $sha) and
+            .workflow_url == ("https://github.com/" + $repository + "/actions/runs/" + .run_id)
+          ' site/evidence.json > /dev/null
       - name: Package the experience
         uses: actions/upload-pages-artifact@v3
         with:
