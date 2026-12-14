@@ -139,7 +139,42 @@ MicroBundleDomain deliberately treats the configuration as opaque bytes.
 
 That keeps serialization and protocol choices outside the domain contract.
 
-## 5. Participate in arbitration
+## 5. Prepare optional typed capabilities before loading
+
+A bundle that needs a host-provided capability before its own `Load` method can opt into
+`IMicroBundlePreparable`. This is additive: the original `IMicroBundle` contract remains
+unchanged, and bundles that do not implement the optional interface continue to work.
+
+```csharp
+public sealed class GreetingMicroBundle : IMicroBundle, IMicroBundlePreparable
+{
+    // Descriptor, Dependencies, Load, and Arbitrate remain as above.
+
+    public void Prepare(IMicroBundlePreparationContext context)
+    {
+        // Inspect context.Providers for exact, version-pinned declarations.
+        // Request a typed handle with TryGetProvider<TProvider>(reference, out provider).
+        // Retain the handle for the later Load/host handoff when resolution succeeds.
+    }
+}
+```
+
+The host—not the bundle—owns the preparation schedule. It first resolves and validates the
+complete dependency closure, then calls each eligible bundle once in deterministic bundle-ID
+order, before calling any bundle's `Load`. Preparation is for validation and acquiring
+host-provided handles; do not perform irreversible external side effects there.
+
+When provider access requires least-privilege grants, the host supplies an
+`IConsumerScopedMicroBundlePreparationContext` whose requester identity is derived from the
+materialized bundle. The bundle cannot choose that identity. Provider discovery metadata is
+not permission, and a host requiring consumer-scoped policy must not fall back to unscoped
+resolution.
+
+These preparation contracts are present on the `development` source line; they are not in
+the published NuGet 1.0.1 package. See [Provider Preparation](PROVIDER_PREPARATION.md) for
+the full contract and compatibility boundary.
+
+## 6. Participate in arbitration
 
 Loading establishes the capability in the runtime.
 
@@ -268,7 +303,7 @@ The passport answers:
 - What capabilities do you require?
 - What do you expose?
 - How do I install you?
-- How do you participate when you meet other capabilities?
+- How do you prepare optional host capabilities before loading?\n- How do you participate when you meet other capabilities?
 
 The repository finds the capability.
 
