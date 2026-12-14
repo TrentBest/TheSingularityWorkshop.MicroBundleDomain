@@ -48,6 +48,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .detail h3{font-size:clamp(20px,2.2vw,30px);line-height:1.1;margin:8px 0}.code{border:1px solid #2a5668;background:#07141e;padding:14px;color:var(--mint);font-size:12px;overflow-wrap:anywhere;white-space:pre-wrap}
 .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}.fact{border-top:1px solid var(--line);padding:10px 0;font-size:9px;color:var(--muted)}.fact b{display:block;color:var(--white);font-size:11px;font-weight:500;margin-top:4px}
 .links{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;font-size:10px}
+.build-evidence{font-size:9px;color:var(--mint);letter-spacing:.06em;white-space:nowrap}.build-evidence a{color:var(--cyan)}
 footer{border:0;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:9px}
 @keyframes drift{to{transform:rotateX(68deg) rotateZ(342deg)}}@keyframes float{0%,100%{translate:0 0}50%{translate:0 -12px}}
 @media(max-width:900px){.opening{grid-template-columns:1fr}.stage{min-height:320px;grid-row:1}.scene-copy{padding:26px}.console{grid-template-columns:1fr}.stations{grid-template-columns:repeat(2,1fr)}main{min-height:0}}
@@ -89,7 +90,7 @@ footer{border:0;border-top:1px solid var(--line);padding-top:12px;color:var(--mu
 </section>
 </section>
 </main>
-<footer><span>MICROBUNDLE DOMAIN / CONTRACT BEFORE HOST ASSUMPTIONS</span><span><a href="https://github.com/TrentBest/StoryBuilder">STORYBUILDER</a> · <a href="https://github.com/TrentBest">THE WORKSHOP</a></span></footer>
+<footer><span>MICROBUNDLE DOMAIN / CONTRACT BEFORE HOST ASSUMPTIONS</span><span class="build-evidence" id="build-evidence" role="status" aria-live="polite">BUILD EVIDENCE / LOADING</span><span><a href="https://github.com/TrentBest/StoryBuilder">STORYBUILDER</a> · <a href="https://github.com/TrentBest">THE WORKSHOP</a></span></footer>
 </div>
 <script>
 (()=> {
@@ -111,6 +112,17 @@ footer{border:0;border-top:1px solid var(--line);padding-top:12px;color:var(--mu
  function select(key){const v=data[key];document.getElementById("detail-eyebrow").textContent=v.eyebrow;document.getElementById("detail-title").textContent=v.title;document.getElementById("detail-copy").textContent=v.copy;document.getElementById("detail-code").textContent=v.code;document.getElementById("detail-rule").textContent=v.rule;document.getElementById("detail-contract").textContent=v.contract;document.getElementById("detail-links").innerHTML=v.links.map(([label,path])=>'<a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/blob/development/'+path+'">'+label+' ↗</a>').join("");document.querySelectorAll("[data-station]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.station===key)));}
  document.querySelectorAll("[data-station]").forEach(b=>b.addEventListener("click",()=>select(b.dataset.station)));
  document.addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|BUTTON|A)$/.test(e.target.tagName))return;if(!document.getElementById("console").classList.contains("active")){if(e.key==="ArrowRight")showScene(active===scenes.length-1?active:active+1);if(e.key==="ArrowLeft")showScene(active-1);}});
+ const evidence=document.getElementById("build-evidence");
+ fetch("evidence.json",{cache:"no-store"})
+  .then(response=>{if(!response.ok)throw new Error("evidence unavailable");return response.json();})
+  .then(data=>{
+   const repoPrefix="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/";
+   if(!/^[0-9a-f]{40}$/i.test(data.source_sha)||!data.source_url.startsWith(repoPrefix+"commit/")||!data.workflow_url.startsWith(repoPrefix+"actions/runs/"))throw new Error("invalid evidence");
+   const source=document.createElement("a");source.href=data.source_url;source.textContent="SOURCE "+data.source_sha.slice(0,7);source.title=data.source_sha;
+   const run=document.createElement("a");run.href=data.workflow_url;run.textContent="RUN "+data.run_id;
+   evidence.replaceChildren(document.createTextNode("VERIFIED BUILD / "),source,document.createTextNode(" · "),run);
+  })
+  .catch(()=>{evidence.textContent="BUILD EVIDENCE / NOT ATTACHED";});
  showScene(0);select("runtime");
 })();
 </script>
