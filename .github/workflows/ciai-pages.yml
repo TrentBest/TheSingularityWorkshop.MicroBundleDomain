@@ -82,11 +82,6 @@ jobs:
               exit 1
             }
           done
-      - name: Configure GitHub Pages
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy == true && needs.publication-branch-gate.result == 'success' }}
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Generate exact-revision provenance
         env:
           SOURCE_REF: ${{ github.ref }}
@@ -145,9 +140,23 @@ jobs:
           fi
           echo "PASS: publication branch policy is satisfied."
 
+  configure-pages:
+    name: Configure Pages after validation and policy gate
+    needs: [build-and-package, publication-branch-gate]
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true }}
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      contents: read
+    steps:
+      - name: Enable GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
   deploy:
     name: Deploy through CiAi
-    needs: [build-and-package, publication-branch-gate]
+    needs: [build-and-package, publication-branch-gate, configure-pages]
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true }}
     permissions:
       pages: write
