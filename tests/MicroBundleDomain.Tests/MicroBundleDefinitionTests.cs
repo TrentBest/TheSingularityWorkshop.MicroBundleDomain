@@ -61,6 +61,16 @@ public sealed class MicroBundleDefinitionTests
     }
 
     [Fact]
+    public void Definition_RejectsNullFields()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            new MicroBundleDefinition(
+                "Hydrogen",
+                new MicroBundleDescriptor(42, "1.0.0"),
+                [null!]));
+    }
+
+    [Fact]
     public void FluentBuilder_AssignsExplicitStableIdsAndPreservesThemAcrossRenames()
     {
         var original = new MicroBundleFieldBuilder("display-name", MicroBundleFieldKind.Integer)
@@ -117,10 +127,81 @@ public sealed class MicroBundleDefinitionTests
     }
 
     [Fact]
+    public void FieldConstructor_RejectsChildrenForNonObjectKinds()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            new MicroBundleField(
+                "Label",
+                MicroBundleFieldKind.String,
+                children: [new MicroBundleField("Nested", MicroBundleFieldKind.String)]));
+    }
+
+    [Fact]
+    public void FieldConstructor_RejectsNullNestedFields()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            new MicroBundleField("Physical", MicroBundleFieldKind.Object, children: [null!]));
+    }
+
+    [Fact]
+    public void FieldConstructor_RejectsRangesForNonNumericKinds()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            new MicroBundleField("Label", MicroBundleFieldKind.String, minimum: 0, maximum: 1));
+        Assert.Throws<ArgumentException>(() =>
+            new MicroBundleField("Enabled", MicroBundleFieldKind.Boolean, minimum: 0, maximum: 1));
+    }
+
+    [Fact]
+    public void FieldConstructor_RequiresBothNumericBounds()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            new MicroBundleField("Mass", MicroBundleFieldKind.Float, minimum: 0));
+        Assert.Throws<ArgumentException>(() =>
+            new MicroBundleField("Mass", MicroBundleFieldKind.Float, maximum: 10));
+    }
+
+    [Theory]
+    [InlineData(double.NaN, 1)]
+    [InlineData(0, double.NaN)]
+    [InlineData(double.NegativeInfinity, 1)]
+    [InlineData(0, double.PositiveInfinity)]
+    public void FieldConstructor_RejectsNonFiniteNumericBounds(double minimum, double maximum)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MicroBundleField("Mass", MicroBundleFieldKind.Float, minimum: minimum, maximum: maximum));
+    }
+
+    [Fact]
+    public void FieldConstructor_RejectsUndefinedKinds()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MicroBundleField("Unknown", (MicroBundleFieldKind)int.MaxValue));
+    }
+
+    [Fact]
+    public void FluentBuilder_RejectsUndefinedKinds()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MicroBundleFieldBuilder("Unknown", (MicroBundleFieldKind)int.MaxValue));
+    }
+
+    [Fact]
     public void FluentBuilder_RejectsRangeForNonNumericField()
     {
         Assert.Throws<InvalidOperationException>(() =>
             new MicroBundleFieldBuilder("Label", MicroBundleFieldKind.String).WithRange(0, 1));
+    }
+
+    [Fact]
+    public void FluentBuilder_RejectsNonFiniteRanges()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MicroBundleFieldBuilder("Mass", MicroBundleFieldKind.Float)
+                .WithRange(double.NegativeInfinity, 1));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            new MicroBundleFieldBuilder("Mass", MicroBundleFieldKind.Float)
+                .WithRange(0, double.NaN));
     }
 
     [Fact]
