@@ -19,6 +19,9 @@ public sealed class MicroBundleFieldBuilder
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("A MicroBundle field name is required.", nameof(name));
 
+        if (!Enum.IsDefined(kind))
+            throw new ArgumentOutOfRangeException(nameof(kind), "A defined MicroBundle field kind is required.");
+
         Name = name;
         Kind = kind;
     }
@@ -49,9 +52,12 @@ public sealed class MicroBundleFieldBuilder
         return this;
     }
 
-    /// <summary>Sets inclusive numeric bounds. Both bounds are required together.</summary>
+    /// <summary>Sets finite inclusive numeric bounds. Both bounds are required together.</summary>
     public MicroBundleFieldBuilder WithRange(double minimum, double maximum)
     {
+        if (!double.IsFinite(minimum) || !double.IsFinite(maximum))
+            throw new ArgumentOutOfRangeException(nameof(minimum), "Numeric field bounds must be finite values.");
+
         if (minimum > maximum)
             throw new ArgumentException("A field minimum cannot exceed its maximum.", nameof(minimum));
 
