@@ -102,7 +102,7 @@ The unscoped `IMicroBundleProviderResolver` remains a compatibility seam but can
 
 A definition provides a human-readable name, a descriptor, and a recursively inspectable field collection. It is a schema/authoring surface, not executable behavior and not a GUI model.
 
-Top-level field names must be non-empty and unique using ordinal comparison. Explicit parameter IDs, when present, must be unique across the complete nested definition.
+Top-level field names must be non-empty and unique using ordinal comparison. Null field entries are rejected. Explicit parameter IDs, when present, must be unique across the complete nested definition.
 
 `HasStableParameterIds` is true only when every field in the definition has a non-null parameter ID. An empty field collection is therefore complete by definition.
 
@@ -116,9 +116,9 @@ The semantic field kinds are:
 - `Boolean`
 - `Object`
 
-Fields can carry an optional default value, inclusive numeric bounds, nested children, and an optional explicit parameter ID. Numeric bounds must be supplied as a pair and the minimum cannot exceed the maximum. The base field constructor preserves compatibility with existing field construction; consumers should use the builder for authoring-time checks.
+The field constructor rejects undefined enum values, child fields on non-Object kinds, numeric bounds on non-numeric kinds, incomplete numeric bound pairs, non-finite numeric bounds, and ranges whose minimum exceeds their maximum. Nested child entries must be non-null and uniquely named within their parent object. These invariants apply whether a field is created directly or through the builder.
 
-The `DefaultValue` property is typed as `object?`. The Domain does not define a wire format, deep-copy mutable objects, or guarantee that arbitrary default values can be serialized. Tooling/serialization layers must validate and encode values according to their own explicit schema.
+Fields can carry an optional default value, inclusive numeric bounds, nested children, and an optional explicit parameter ID. The Domain does not impose a wire format or validate arbitrary `object?` default values against an application-specific serialization schema; tooling/serialization layers must validate and encode values according to their own explicit schema.
 
 ### `MicroBundleFieldBuilder`
 
@@ -126,11 +126,11 @@ The fluent builder supports:
 
 - `WithId`: assign an author-owned stable parameter ID;
 - `WithDefaultValue`: supply a default;
-- `WithRange`: set both inclusive numeric bounds for Integer/Float fields;
+- `WithRange`: set finite inclusive bounds for Integer/Float fields;
 - `AddChild`: add a uniquely named child to an Object field;
 - `Build`: create the field schema.
 
-Stable IDs must not be derived from names, paths, array positions, random load-time values, or artifact hashes. See [Stable Parameter Identity](STABLE_PARAMETER_IDS.md).
+The builder rejects undefined field kinds and invalid ranges at authoring time; the `MicroBundleField` constructor independently enforces the same schema invariants for callers that construct fields directly. Stable IDs must not be derived from names, paths, array positions, random load-time values, or artifact hashes. See [Stable Parameter Identity](STABLE_PARAMETER_IDS.md).
 
 ## Explicitly outside this contract
 
