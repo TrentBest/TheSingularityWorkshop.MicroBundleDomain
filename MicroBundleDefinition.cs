@@ -57,6 +57,9 @@ public sealed class MicroBundleDefinition
     {
         var values = (fields ?? []).ToArray();
 
+        if (values.Any(x => x is null))
+            throw new ArgumentException("A MicroBundle definition cannot contain a null field.", nameof(fields));
+
         if (values.Any(x => string.IsNullOrWhiteSpace(x.Name)))
             throw new ArgumentException("A MicroBundle field requires a name.", nameof(fields));
 
@@ -102,9 +105,9 @@ public sealed class MicroBundleField
     /// <param name="name">Human-readable field name; not a stable identifier.</param>
     /// <param name="kind">Semantic value/control category.</param>
     /// <param name="defaultValue">Optional default value for the field.</param>
-    /// <param name="minimum">Optional inclusive numeric minimum.</param>
-    /// <param name="maximum">Optional inclusive numeric maximum.</param>
-    /// <param name="children">Optional recursively nested fields.</param>
+    /// <param name="minimum">Optional inclusive numeric minimum for Integer/Float fields.</param>
+    /// <param name="maximum">Optional inclusive numeric maximum for Integer/Float fields.</param>
+    /// <param name="children">Optional recursively nested fields; only Object fields may contain children.</param>
     /// <param name="parameterId">Optional author-assigned stable identity. Do not derive it from the field name or path.</param>
     public MicroBundleField(
         string name,
@@ -118,19 +121,33 @@ public sealed class MicroBundleField
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("A MicroBundle field name is required.", nameof(name));
 
+        if (!Enum.IsDefined(kind))
+            throw new ArgumentOutOfRangeException(nameof(kind), "A defined MicroBundle field kind is required.");
+
         if (parameterId is not null && string.IsNullOrWhiteSpace(parameterId))
             throw new ArgumentException("A parameter ID must be non-empty when supplied.", nameof(parameterId));
 
-        if (minimum.HasValue && maximum.HasValue && minimum > maximum)
-            throw new ArgumentException("A field minimum cannot exceed its maximum.", nameof(minimum));
+        var hasRange = minimum.HasValue || maximum.HasValue;
+        var isNumeric = kind is MicroBundleFieldKind.Integer or MicroBundleFieldKind.Float;
 
-        if (kind is MicroBundleFieldKind.Integer or MicroBundleFieldKind.Float &&
-            (minimum.HasValue ^ maximum.HasValue))
+        if (hasRange && !isNumeric)
+            throw new ArgumentException("Only integer and float fields can declare numeric bounds.", nameof(minimum));
+
+        if (hasRange && (!minimum.HasValue || !maximum.HasValue))
             throw new ArgumentException(
                 "Numeric fields must provide both minimum and maximum when either is provided.",
                 nameof(minimum));
 
+        if (hasRange && (!double.IsFinite(minimum!.Value) || !double.IsFinite(maximum!.Value)))
+            throw new ArgumentOutOfRangeException(nameof(minimum), "Numeric field bounds must be finite values.");
+
+        if (hasRange && minimum > maximum)
+            throw new ArgumentException("A field minimum cannot exceed its maximum.", nameof(minimum));
+
         _children = MaterializeChildren(children);
+
+        if (_children.Count > 0 && kind != MicroBundleFieldKind.Object)
+            throw new ArgumentException("Only object fields can contain child fields.", nameof(children));
 
         Name = name;
         Kind = kind;
@@ -165,6 +182,9 @@ public sealed class MicroBundleField
         IEnumerable<MicroBundleField>? children)
     {
         var values = (children ?? []).ToArray();
+
+        if (values.Any(x => x is null))
+            throw new ArgumentException("A nested MicroBundle object cannot contain a null field.", nameof(children));
 
         if (values.Any(x => string.IsNullOrWhiteSpace(x.Name)))
             throw new ArgumentException("A nested MicroBundle field requires a name.", nameof(children));
