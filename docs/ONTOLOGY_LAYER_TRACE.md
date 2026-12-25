@@ -130,3 +130,68 @@ The explanation must be reproducible from version-pinned inputs. Display names a
 Do not add public layer or contribution types yet. First prove the trace against actual domain packages and FSM_COS manifests. The current contracts provide identity, dependency, provider, configuration, and arbitration seams—but not the semantic contribution graph required to make this example truthful.
 
 Related coordination: [MicroBundleDomain #20](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/issues/20), [FSM_COS #48](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/issues/48), [FSM_Execution #23](https://github.com/TrentBest/TheSingularityWorkshop.FSM_Execution/issues/23).
+
+## Concrete package audit — what real code proves
+
+The illustrative horse model was then checked against current sibling source on `development`. The audit found useful composition seams, but no existing layer-inheritance or contribution-provenance contract.
+
+### 1. Workshop's zeroth bundle
+
+[`TheSingularityWorkshopMicroBundle`](https://github.com/TrentBest/Workshop/blob/development/TheSingularityWorkshopWorkshopMicroBundle.cs) is a real `IMicroBundle` implementation:
+
+- It declares numeric descriptor identity `2110`, version `1.0.0`, and provider ID `the-singularity-workshop`.
+- Its dependency list is empty.
+- `Load` validates the supplied context but contributes no behavior.
+- `Arbitrate` returns `false`.
+
+This proves the neutral descriptor/provider and lifecycle seams are in use. It does not prove that provider declarations compose semantic layers or contribute inherited behavior.
+
+### 2. AnyApp Forge entry bundle
+
+[`ForgeMicroBundle`](https://github.com/TrentBest/AnyApp/blob/development/ForgeMicroBundle.cs) is another real implementation:
+
+- Descriptor identity `3201@1.0.0`, provider ID `workshop-forge`, and no dependencies.
+- It creates an explicit GUI tree during `Load`.
+- Its arbitration callback returns `false`.
+- In the repository-source build it exports an empty resolved configuration because the Forge surface has no per-bundle overrides.
+
+The GUI tree is a concrete host-facing manifestation. It is not a semantic capability contribution graph.
+
+### 3. Existing AnyApp manifests expose two generations of identity
+
+The current [Forge manifest](https://github.com/TrentBest/AnyApp/blob/development/experiences/forge/1.0.0/manifest.json) is a numeric-root compatibility document. It lists bundle IDs and versions; only the Moniker root carries a configuration payload in the shown manifest. It does not content-pin every root as a portable ontology reference.
+
+The current [Moniker manifest](https://github.com/TrentBest/AnyApp/blob/development/experiences/moniker/1.0.0/manifest.json) does include a SHA-256-pinned artifact catalogue entry. Separately, AnyApp's `PortableExperienceManifest` requires ontology string, exact version, and lowercase SHA-256 for each portable root. Do not conflate the legacy numeric manifest with the portable identity model.
+
+### 4. Experiences already has a real semantic requirement/provider resolver
+
+The separate [Experiences contract](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/tree/development/src/Contracts) models:
+
+- authored semantic requirements as exact capability IDs and compatible contract-version ranges;
+- provider declarations that point to immutable artifact identities;
+- deterministic provider selection, failing closed for missing required or ambiguous providers;
+- dependency-first immutable artifact closure resolution.
+
+[`ExperienceManifestResolver`](https://github.com/TrentBest/TheSingularityWorkshop.Experiences/blob/development/src/Contracts/ExperienceManifestResolver.cs) is pure resolution: it does not fetch bytes, load executable code, select a host, or compose a runtime. AnyApp's `CanonicalExperiencePublicationAdapter` projects selected provider artifacts into portable ontology roots after the resolver succeeds.
+
+This is a real semantic provider-selection model, but it is not the same thing as ontology layer inheritance. A selected provider satisfies a declared requirement; it does not automatically contribute a parent layer's behavior.
+
+### 5. Repository materialization and FSM_COS binding
+
+The [repository materializer](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/blob/development/src/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS/AssemblyMicroBundleArtifactMaterializer.cs) has a portable path that checks the expected ontology, exact version, verified artifact digest, materialized bundle identity, and descriptor version. Its tests include successful portable discovery and rejection of mismatched ontology, version, or digest.
+
+[FSM_COS portable composition](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/development/src/FSM_COS/FsmCos.Portable.cs) then requires an explicit ontology-to-Domain binding, validates version and verified SHA-256, and projects roots to numeric runtime IDs before composition.
+
+The current [`RuntimeAssembly`](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/development/src/FSM_COS/RuntimeAssembly.cs) retains runtime ID, loaded bundles, arbitration-round count, intent, and (in the repository-source build) copied resolved-configuration bytes. It does not retain semantic provider selections, effective contribution edges, experience include/remove decisions, or provenance.
+
+### Audit conclusion
+
+We now have source evidence for three distinct but adjacent mechanisms:
+
+1. **Experiences** resolves semantic requirements to immutable provider artifacts.
+2. **MicroBundleDomain / Repository / FSM_COS** identifies, materializes, binds, loads, and arbitrates MicroBundles.
+3. **Ontology layer composition** would explain inherited/effective semantic contributions and why a capability is present or absent.
+
+Mechanisms 1 and 2 do not imply mechanism 3. The next safe step is a cross-repo preservation design: decide whether the Experiences resolver's explicit capability selections should be carried as immutable composition evidence through AnyApp's portable projection and FSM_COS's assembly result. Keep that separate from layer inheritance until a real domain package declares reusable semantic contributions and an experience constraint.
+
+No public API has been added by this audit.
