@@ -49,6 +49,37 @@ Candidate layers
 Desired effective set
   all listed contributions</div><div class="facts"><div class="fact"><b>Exists today</b>Portable identity, exact version, optional digest.</div><div class="fact"><b>Exists today</b>Dependencies, providers, load and arbitration contracts.</div><div class="fact"><b>Missing</b>Layer contributions, effective capability graph, provenance and experience constraints.</div></div></article></section>
 <section class="panel"><div class="eyebrow">THE IMPORTANT DISTINCTION</div><h2>Dependency is not inheritance. Provider is not provenance.</h2><p class="muted">A loaded bundle or declared provider does not prove that a semantic capability is effective. A future composition result needs explicit contribution identity, experience decisions, dependency validation, and a reproducible explanation tied to exact artifact revisions. Representation selection must remain separate from domain identity.</p><div class="links"><a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/blob/development/docs/ONTOLOGY_LAYER_TRACE.md">READ THE FULL TRACE ↗</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/issues/20">DISCOVERY ISSUE #20 ↗</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/issues/48">FSM_COS HANDOFF #48 ↗</a><a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_Execution/issues/23">EXECUTION HANDOFF #23 ↗</a><a href="./index.html">RETURN TO CAPABILITY HANGAR ↗</a></div></section>
+
+<section class="panel">
+  <div class="eyebrow">REAL PACKAGE CHECK / DEVELOPMENT SOURCE AUDIT</div>
+  <h2>Two working seams. Still no inherited layer graph.</h2>
+  <p class="muted">The horse scenario is illustrative. We checked actual sibling packages and found descriptor/provider metadata, host manifestations, portable provider selection, verified artifact materialization, and ontology-to-runtime binding. None currently preserves semantic layer contributions or experience removal provenance.</p>
+  <div class="facts">
+    <div class="fact"><b>WORKSHOP / ROOT BUNDLE</b><a href="https://github.com/TrentBest/Workshop/blob/development/TheSingularityWorkshopWorkshopMicroBundle.cs">Bundle 2110 · provider the-singularity-workshop</a><br>No dependencies; no-op arbitration.</div>
+    <div class="fact"><b>ANYAPP / FORGE</b><a href="https://github.com/TrentBest/AnyApp/blob/development/ForgeMicroBundle.cs">Bundle 3201 · provider workshop-forge</a><br>Builds a GUI tree; exports empty resolved configuration.</div>
+    <div class="fact"><b>EXPERIENCES / PROVIDERS</b><a href="https://github.com/TrentBest/TheSingularityWorkshop.Experiences/blob/development/src/Contracts/ExperienceManifestResolver.cs">Pure capability resolver</a><br>Matches requirements and resolves artifact closure; does not load or execute.</div>
+  </div>
+  <div class="code">EXPERIENCE REQUIREMENT
+  capability ID + contract version range
+        ↓ deterministic provider selection
+IMMUTABLE ARTIFACT ROOT
+  ontology + exact version + SHA-256
+        ↓ repository materialization / verified binding
+FSM_COS RUNTIME ASSEMBLY
+  bundles + arbitration rounds + intent + resolved configuration
+
+STILL ABSENT
+  semantic contribution edges
+  experience include/remove decisions
+  effective capability provenance</div>
+  <p class="muted">Important: provider selection is real; ontology inheritance is not. The next bridge to investigate is whether explicit capability selections can survive as immutable evidence from Experiences → AnyApp portable projection → FSM_COS assembly.</p>
+  <div class="links">
+    <a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/blob/development/src/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS/AssemblyMicroBundleArtifactMaterializer.cs">REPOSITORY MATERIALIZER ↗</a>
+    <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/development/src/FSM_COS/FsmCos.Portable.cs">FSM_COS PORTABLE BINDING ↗</a>
+    <a href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/blob/development/src/FSM_COS/RuntimeAssembly.cs">RUNTIME ASSEMBLY ↗</a>
+  </div>
+</section>
+
 <footer><span>MICROBUNDLE DOMAIN / MEANING BEFORE MECHANISM</span><span>NO PACKAGE RELEASE · NO MASTER CHANGE</span></footer></div>
 <script>
 const modes={
