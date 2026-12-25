@@ -46,6 +46,24 @@ jobs:
           test -s site/index.html
           grep -q "<title>" site/index.html
           grep -q "</html>" site/index.html
+          test -s site/ontology-trace.html
+          grep -q "<title>Ontology Trace" site/ontology-trace.html
+          grep -q 'href="./ontology-trace.html"' site/index.html
+
+          node <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('site/ontology-trace.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+            .map(match => match[1].trim())
+            .filter(Boolean);
+          if (scripts.length === 0) throw new Error('Ontology trace has no interactive script.');
+          scripts.forEach((script, index) => new vm.Script(script, { filename: `ontology-trace-${index}.js` }));
+          for (const mode of ['horse', 'city', 'synthetic', 'representation']) {
+            if (!html.includes(`data-mode="${mode}"`)) throw new Error(`Missing ontology trace mode: ${mode}`);
+          }
+          console.log(`Validated ${scripts.length} ontology trace script(s) and all four scenarios.`);
+          NODE
 
           for station in runtime description portable providers; do
             grep -Fq "${station}:{" site/index.html
